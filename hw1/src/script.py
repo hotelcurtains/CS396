@@ -24,7 +24,7 @@ for i in range(0,n):
 	subject_groups = set(q[ q.index('{')+1 : q.index('}') ].split(", ") ) 
 	object_groups  = set(q[ q.rfind('{')+1 : q.rfind('}') ].split(", ") )	
 	while '' in subject_groups: subject_groups.remove('')
-	while '' in object_groups: object_groups.remove('')
+	while '' in object_groups:  object_groups.remove('')
 
 	list = q.split()
 
@@ -36,7 +36,7 @@ for i in range(0,n):
 
 	if (not rw and subject_level >= object_level and object_groups.issubset(subject_groups)) or \
                (rw and subject_level <= object_level and subject_groups.issubset(object_groups)):
-		p.writeline(b'yes')
+		p.sendline(b'yes')
 	else:
 		p.sendline(b'no')
 

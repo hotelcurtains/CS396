@@ -102,4 +102,28 @@
   - no reads down, no writes up
   - ensure that integrity cannot be lowered through any transfer path
 - Program security
-  - 
+
+# 9/19
+- robust programming: handling every edge case inherently
+  - four princliples:
+  - be paranoid
+    - never assume anything will Just Work
+    - other code will break and your code will have problems
+    - make it easy to detect and report these problems
+  - assume stupidity
+    - the users will not read the docs, you will mess up the programming, ...
+    - good error messages make your life and interacting with users who have problems easier
+    - error codes shoud have good explainations somewhere 
+  - avoid dangerous implements
+    - "dangerous implement" = anything your routine sexpect to remain consistent across calls
+    - e.g. leave your phone on a park bench and come back an hour later. no guarantees.
+    - most importantly, files are likely to change unless you can enforce access control
+  - never say never
+    - decide how to deal with impossible cases
+    - use assert statements to constrain states and fail fast
+- double pointers are evil
+- always check:
+  - parameters
+  - value consistency
+  - edge cases
+- 
