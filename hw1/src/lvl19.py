@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 from pwn import *
 
-BINARY = '/challenge/run'
-p = process(BINARY)
+p = process('/challenge/run')
 
 # find how many questions there are
 n = p.recvuntilS((b'1',b'2',b'3',b'4',b'5',b'6',b'7',b'8',b'9'))[-1]

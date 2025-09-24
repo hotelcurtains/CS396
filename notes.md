@@ -126,4 +126,15 @@
   - parameters
   - value consistency
   - edge cases
+
+# 9/22
+- design decision: tokens
+  - prevents user from modifying things without your knowledge
+  - static means it cannot leave the source file
+  - constant means it cannot change
+- we can implement the errno pattern since C doesn't have try-catch/except
+  ```c
+  // contains a message describing the last error.
+  extern char qe_errorbuff[256];
+  ```
 - 
