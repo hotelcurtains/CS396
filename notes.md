@@ -137,4 +137,14 @@
   // contains a message describing the last error.
   extern char qe_errorbuff[256];
   ```
+
+# 9/24
+- in register names, `e__` =  4 bytes, `r__` = 8 bytes
+- ebp (base pointer) points to the base of the stack for the current frame
+- esp (stack pointer) points to the actual end (bottom) of the stack
+- rip (instruction pointer) is the program counter
+## gdb
+- `info functions` shows the address of functions
+  - only available if there is a symbol table, which is in debug builds
+- `movabs` assembly might reveal a hardcoded string as hex codes
 - 
