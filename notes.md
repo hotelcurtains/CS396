@@ -147,4 +147,27 @@
 - `info functions` shows the address of functions
   - only available if there is a symbol table, which is in debug builds
 - `movabs` assembly might reveal a hardcoded string as hex codes
-- 
+
+# 9/26
+- printf given more format specifiers than arguments might leak information from the extra registers it will look at
+  - e.g. given 2 specifiers but 1 argument, it will print rdx (3rd argument in calling convention; format string is 1st argument)
+- use-after-free and double-free have undefined behavior
+  - break in different ways depending on implementation of `malloc()` and `free()`
+
+# 9/29
+- shellcode: our injected code. called this because we used to want to make the program send us to a shell
+  - e.g. trying to inject `execve("/bin/sh", NULL, NULL)` like in class
+  - input the assembly to call that `execve(...)` as input, then overwrite the return address with the start of that input buffer
+- System/Compiler defenses
+  - makes buffer overflows much more difficult
+  - memory protection: access control for memory
+  - stack canaries: if buffer overflows, the canary dies (known value at known location is overwritten), then the program will crash before it can be exploted
+    - canary is pseudorandom, set in function prologue and checked in epilogue
+    - last byte is null, which protects dumping from a `printf()` with too many specifiers (a `%s` reaching `\0` ends printing)
+    - LSB of canary is usually null
+  - pointer authentication: generalize canary idea to ALL pointers
+    - we don't need ALL of the address space on a 64-bit system, so we cna use those top few bits for canaries
+    - this canary is a Pointer Authenticaion Code
+    - now the hacker needs to guess that PAC to move to their own addresses
+      - if they don't have it and they try to jump to an unauthenticated (or incorrectly authenticated) address, the program will crash
+    - less common because it requires hardware support, becoming more common as it gets more support
