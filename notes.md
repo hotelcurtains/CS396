@@ -105,7 +105,7 @@
 
 # 9/19
 - robust programming: handling every edge case inherently
-  - four princliples:
+  - four principles:
   - be paranoid
     - never assume anything will Just Work
     - other code will break and your code will have problems
@@ -113,7 +113,7 @@
   - assume stupidity
     - the users will not read the docs, you will mess up the programming, ...
     - good error messages make your life and interacting with users who have problems easier
-    - error codes shoud have good explainations somewhere 
+    - error codes shoud have good explanations somewhere 
   - avoid dangerous implements
     - "dangerous implement" = anything your routine sexpect to remain consistent across calls
     - e.g. leave your phone on a park bench and come back an hour later. no guarantees.
@@ -166,8 +166,158 @@
     - last byte is null, which protects dumping from a `printf()` with too many specifiers (a `%s` reaching `\0` ends printing)
     - LSB of canary is usually null
   - pointer authentication: generalize canary idea to ALL pointers
-    - we don't need ALL of the address space on a 64-bit system, so we cna use those top few bits for canaries
+    - we don't need ALL of the address space on a 64-bit system, so we can use those top few bits for canaries
     - this canary is a Pointer Authenticaion Code
     - now the hacker needs to guess that PAC to move to their own addresses
       - if they don't have it and they try to jump to an unauthenticated (or incorrectly authenticated) address, the program will crash
     - less common because it requires hardware support, becoming more common as it gets more support
+
+# 10/1
+- the canary only protects the stack
+- absolute addresses might be leaked, from there you can recalculate locations of other functions from regular addresses
+- if we can't execute any code from stack or heap, we can use what's already there
+  - return to libc
+    - if you know where libc is, you can find functions (`system()` perhaps) and run what you want
+  - return-oriented program
+    - finding return instructions, looking at what code comes before it, and construct a program based on those bits
+- gadgets: assembly snippets that end in a return
+
+# 10/3
+- system design principles:
+  - least privilege
+    - a subject should only be given privileges needed to complete its task
+    - i'm on a need-to-know basis
+  - fail-safe defaults
+    - unless a subject has explicit access to an object, it should be denies access to it
+    - fail-closed vs fail-open
+    - security state operations should be atomic
+      - atomic = should only ever totally succeed to totally fail
+      - if any security tasks fail, changes are reverted to remain secure
+      - remember those commands from the textbook? those should be atomic
+      - requires a system to recognize when an atomic operation has failed
+  - economy of mechanism
+    - should be as simple as possible. more complexity gives room for more errors
+    - fewer errors, easier review and testing, fewer assumptions necessary (means less faulty assumptions to take advantage of)
+  - complete mediation
+    - all object access attempts should be checked for permission
+    - broken by linux; when you open a file then lose permission to read it, you can still read from it anyway
+      - file descriptor is associated to perms from when you originally opened the file
+  - open design
+    - security should not depend on hiding its implementation
+      - because reverse engineering
+    - different from hidden keys or passwords; those aren't algorithms, they're just bits of data
+      - but they should be minimized
+      - it's easier to keep fewer secrets
+  - separation of privilege
+    - do not grant permission based on a single condition
+    - avoids having a single point of failure
+  - least common mechanism
+    - mechanisms to access resources should not be shared
+    - makes sure attackers can't use the same exploit to get multiple resources
+      - again, avoiding single point of failure
+    - standardization widens the area of effect of an attack
+      - if the standard gets exploited, EVERYONE gets effected
+      - e.g. ASLR
+  - least astonishment
+    - people should be able to understand how/why the mechanism works
+    - if it's too complicated to use, things go wrong
+    - mechanisms add friction
+      - no friction = no security
+      - too much friction = people avoid mechanism
+- identity
+  - we need to disambiguare entities (subjects, objects, files, processes...) 
+  - principal - a unique entity with associated identity/identites
+    - e.g. one user = one guy = a principal
+  - files and objects (eg unix):
+    - kernel sees a file as an inode
+    - processes see it as a file descriptor
+    - users and processes see them as filenames or paths
+      - and paths are either relative or absolute
+  - a really specific URL is an identity
+  - users
+    - identity tied to a single entity
+    - e.g. linux:
+      - UID is a 16-bit integer
+      - can map multiple login names to the same UID
+        - i.e. names are for fun, the important info is UID
+      - a process can have a real UID and an effective UID
+        - real: the UID of the user who invoked the process
+        - effective: expresses the privilege that the process is running with
+  - groups and roles
+    - groups let you give rights to a set of principles simultaneously
+    - roles are groups that tie membership to function
+      - ties membership to a particular function
+      - e.g., a system with an unpriveleged root needs root to join the admin group to do root stuff, then it leaves once it's done. admin is more of a role than a group here.
+
+
+# 10/6
+- access control mechanisms - putting access control theories into practice
+- one big table with every user and every file? definitely bad, untenable
+  - instead each file gets one column, with which rights each user gets
+- with too many users, this gets too long though 
+  - use abbreviated ACL
+  - unix gets around this by splitting all users into owner, groups, and outsiders
+  - this is what those `-rwxrwxrwx` strings are for: file type, then `rwx` for owner, owner's group, and outsiders
+  - with this, we can no longer specify rights per one user, only three spots in the list
+  - also can't specify "everybody except one guy"
+- extended ACL
+  - basically abbreviated ACL but allow extensions with more granular detail
+  - algorithm + specific list of rules + specific format on the presentation that i'm not typing up rn
+- capability lists (c-lists)
+  - logical transpose of ACLs
+  - instead of storing columns of files with perms for each users, we store rows of users with their perms for each file
+  - capabilities are like access tokens
+    - if you have the token, you have the rights, and vice-versa
+  - e.g. file descriptors
+    - when you get an fd, it has the permissions bakes into it
+  - implementation:
+    - we need to stop the subject from altering or forging capabilities
+    - to do so we can use
+      - tagged architectures (hardware)
+      - memory page/segment protection (hardware)
+        - put access permissions on actual memory pages
+        - store capabilities in a read-only memory segment
+      - cryptography
+        - encrypt or hash the capability table
+- c-lists vs ACLs
+  - c-lists: given a subject, what objects can it access?
+  - ACLs: given an object, what subjects can access it
+
+# 10/8
+- authentication: bind an identity to an external entity
+  - external entity needs to provide information ot confirm its identity
+    - something the entity knows (password, SSN, ...)
+      - has to be something ONLY they know. sarah palin got hacked when her security question answers were public knowledge
+    - something they have (passport, badge, keys, ...)
+    - something the entity is (fingerprint, face id, ...)
+- password cracking
+  - dictionary attacks: use common or known passwords
+  - anderson's formula: probability of brute forcing a password
+    - $$P \geq \frac{TG}{N}$$
+      - p = grobability of guessing
+      - T = time to guess
+      - G = guessed per unit time
+      - N = number of possible passwords 
+        - simple example: size of allowed character set raised to max length allowed
+- something you have
+  - one-time passwords
+    - software: e.g. an app (we <3 okta)
+    - hardware: e.g. security key
+  - biometrics
+    - requires assumptions:
+      - proper initialization: assuming the user set it up correctly, and the user is the right person
+      - environmental variations
+      - measurement variations
+        - e.g. taking multiple scans of fingerprints
+      - data/software integrity
+        - you let the samples get corrupted or leaked
+      - secure communications
+      - replay-proof
+        - replay attack: interloper copies and sends back a signal that happens to be the "access granted" signal
+
+# 10/10
+- access ring system
+  - objects have access brackets, which is a range of access levels that the ring must be above/below/between for different actions
+  - based on bell-lapadula model
+  - inspired priveliged/unpriveleged access mode (just two rings)
+
