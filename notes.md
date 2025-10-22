@@ -80,7 +80,7 @@
     - objectivist: moral statements are staing facts about the acys of moralty themselves or the objects said to have value
       - ethical naturalism: moral properties can be reduces to or identified with natural properties
       - ethical nonnaturalism: moral properties are junique and irreducible
-        - x is right = x has an intrinsic property of mroal rightness
+        - x is right = x has an intrinsic property of moral rightness
 
 
 # 9/15
@@ -269,7 +269,7 @@
   - capabilities are like access tokens
     - if you have the token, you have the rights, and vice-versa
   - e.g. file descriptors
-    - when you get an fd, it has the permissions bakes into it
+    - when you get an fd, it has the permissions baked into it
   - implementation:
     - we need to stop the subject from altering or forging capabilities
     - to do so we can use
@@ -320,4 +320,77 @@
   - objects have access brackets, which is a range of access levels that the ring must be above/below/between for different actions
   - based on bell-lapadula model
   - inspired priveliged/unpriveleged access mode (just two rings)
+
+# 10/15
+- confinement problem: we want to stop confidential information from going out of / going from the server
+  - the *server* needs the information to do some process, but use user doesn't want the *service provider* (server/program's owner) to have access to that information
+- goal: total isolation
+  - processes cannot be observed or communicated with; thus is cannot leak any information
+  - pretty difficult
+  - process won't leak information to the system, process can't access system info
+- virtual memory: every program thinks it gets the entire memory space, but it's just the fraction of it that that OS gives it
+- vm hypervisor/virtual monitor virtualizes all of the resources of the physical system
+  - when programs try to access hardware, it is all mediated by the hypervisor
+  - it abstracts the hardware which lets multiple OSes over 
+  - type 1: wsl2 (hyper-v) et al run directly on host's hardware
+    - runs faster
+  - type 2: virtualbox et al run as a process on the host
+  - transitive confinement: if you confine the OS, you confine everything within it as well
+  - VM is good but not perfect isolation because ultimately the resources are still shared
+- containers (docker)
+  - run on top of OS and a container runtime and share a kernel (and can share their own OSes) that is seperate from yours
+  - pwn.college runs on docker
+- sandboxing
+
+# 10/17
+- a channel can only be covert if they both know about the communication
+  - otherwise it's a side channel
+- caches are extra levels of fast memory in between the registers and main memory
+  - one load also loads a bunch of stuff into caches. it's assumed that if you load something, you might also want stuff near it
+- cache invalidation:
+  - p and q can both read/write to memory regions that share a cache line
+  - p writes and loads the cache
+  - q writes and loads new data into the cache
+  - q checks how long it takes to read from its memory
+    - cache misses are expensive so it will take longer
+  - if the read time wasn't longer, then p did not actually load anything
+- side channels
+  - active side channel: [prime and probe](https://security.stackexchange.com/questions/213212/cache-side-channels-prime-probe-attack)
+  - passive side channel: exclusively observing another process
+- e.g. in a simple password checker (in a loop checking each character), a better guess takes longer to guess and a worse guess fails faster
+
+# 10/20 (Midterm Review)
+- handwritten double-sided cheat sheet
+
+## access control / models
+- $(L_a, C_a) \text{ dominates } (L_B, C_B) \Leftrightarrow L_A \geq L_B \land C_A \supseteq C_B$
+- bell-labadula (confidentiality)
+  - no reads up, no writes down
+  - writes up allowed, reads down allowed
+- biba (integrity)
+  - no writes up, no reads down
+  - writing down allowed, reading up allowed
+- both obey discressionary access control (DAC)
+  - just because you haev the rights doesn't mean you can actually get the thing
+  - if the policy allows it but the owner has disabled something (eg disallowed you from accessing a file) that takes precedent
+
+## C things
+- recall [x64.syscall.sh](https://x64.syscall.sh/)
+
+| arch   | syscall NR | return | arg0 | arg1 | arg2 | arg3 | arg4 | arg5 |
+| ------ | ---------- | ------ | ---- | ---- | ---- | ---- | ---- | ---- |
+| x86_64 | rax        | rax    | rdi  | rsi  | rdx  | r10  | r8   | r9   |
+
+- gets, fgets, read, fread, printf
+  - gets, fgets automatically add null terminator
+- memcpy, strcpy, strncpy, strlen, sizeof, strcmp, strncmp
+- string manipulation
+- strings are null-terminated
+- x86_64 calling convention
+  - addresses are 8 bytes
+  - areguments are passed via registers then stack
+- x86_64 stack layout
+
+## HW 2 problem 2
+- homework solutions are available
 
