@@ -180,7 +180,7 @@ a programming style that emphasizes prevention of abnormal termination or unexpe
 c-lists vs ACLs:
 - c-lists: given a subject, what objects can it access?
 - ACLs: given an object, what subjects can access it
-- 
+
 ## ACL:
 ![alt text](image.png)
 - unix uses ACLs but sorts all users into owner, group, and others. this loses some granularity but saves time and space in storign permissions. 
@@ -277,34 +277,35 @@ two methods of isolation:
 - passive side channel exclusively observes tx
 
 # C
-x86_64 calling convention:
+x86-64 calling convention:
 | syscall # | return | arg0 | arg1 | arg2 | arg3 | arg4 | arg5 |
 | --------- | ------ | ---- | ---- | ---- | ---- | ---- | ---- |
 | rax       | rax    | rdi  | rsi  | rdx  | r10  | r8   | r9   |
 if there are more arguments, they go on the stack in order
 
-addresses are 8 bytes
+addresses are 8 bytes. recall we use little-endian machines.
 
-gets(3)
+```
+DESCRIPTION
+       size_t 
+              Used  for a count of bytes.  It is the result of the sizeof() operator.  It is an unsigned integer type capable of storing values in the range [0, SIZE_MAX].
+
+       ssize_t
+              Used for a count of bytes or an error indication.  It is a signed integer type capable of storing  values at least in the range [-1, SSIZE_MAX].
+```
+
 ```
 SYNOPSIS
-       #include <stdio.h>
-
        [[deprecated]] char *gets(char *s);
 
 DESCRIPTION
        Never use this function.
 
        gets()  reads  a  line  from  stdin into the buffer pointed to by s until either a terminating newline or EOF, which it replaces with a null byte ('\0').  No check for buffer overrun is performed (see BUGS below).
-
-RETURN VALUE
-       gets() returns s on success, and NULL on error or when end of file occurs while no characters have been read. However, given the lack of buffer overrun checking, there can be no guarantees that the function will even return.
 ```
 
 ```
 SYNOPSIS
-       #include <stdio.h>
-
        int fgetc(FILE *stream);
        int getc(FILE *stream);
        int getchar(void);
@@ -327,14 +328,10 @@ RETURN VALUE
        fgetc(), getc(), and getchar() return the character read as an unsigned char cast to an int or EOF on end of file or error.
 
        fgets() returns s on success, and NULL on error or when end of file occurs while no characters have been read.
-
-       ungetc() returns c on success, or EOF on error.
 ```
 
 ```
 SYNOPSIS
-       #include <unistd.h>
-
        ssize_t read(int fd, void buf[.count], size_t count);
 
 DESCRIPTION
@@ -358,8 +355,6 @@ RETURN VALUE
 
 ```
 SYNOPSIS
-       #include <stdio.h>
-
        size_t fread(void ptr[restrict .size * .nmemb],
                     size_t size, size_t nmemb,
                     FILE *restrict stream);
@@ -393,22 +388,15 @@ Code such as printf(foo); often indicates a bug, since foo may contain a % chara
 
 ```
 SYNOPSIS
-       #include <string.h>
-
        void *memcpy(void dest[restrict .n], const void src[restrict .n],
                     size_t n);
 
 DESCRIPTION
        The memcpy() function copies n bytes from memory area src to memory area dest.  The memory areas must not overlap.  Use memmove(3) if the memory areas do overlap.
-
-RETURN VALUE
-       The memcpy() function returns a pointer to dest.
 ```
 
 ```
 SYNOPSIS
-       #include <string.h>
-
        char *stpcpy(char *restrict dst, const char *restrict src);
        char *strcpy(char *restrict dst, const char *restrict src);
 
@@ -433,15 +421,11 @@ CAVEATS
 
 ```
 SYNOPSIS
-       #include <string.h>
-
        char *strncpy(char dst[restrict .dsize], const char *restrict src,
                      size_t dsize);
 
 DESCRIPTION
-       These functions copy non-null bytes from the string pointed to by src into the array pointed to by dst.  If the source has too few non-null bytes to fill the destination, the
-       functions pad the destination with trailing null bytes.  If the destination buffer, limited by its size, isn't large enough to hold the copy, the resulting character sequence is
-       truncated.  For the difference between the two functions, see RETURN VALUE.
+       These functions copy non-null bytes from the string pointed to by src into the array pointed to by dst.  If the source has too few non-null bytes to fill the destination, the functions pad the destination with trailing null bytes.  If the destination buffer, limited by its size, isn't large enough to hold the copy, the resulting character sequence is truncated.  For the difference between the two functions, see RETURN VALUE.
 CAVEATS
        The name of these functions is confusing.  These functions produce a null-padded character sequence, not a string (see string_copying(7)).  For example:
 
@@ -459,8 +443,6 @@ CAVEATS
 
 ```
 SYNOPSIS
-       #include <string.h>
-
        size_t strlen(const char *s);
 
 DESCRIPTION
@@ -472,8 +454,6 @@ RETURN VALUE
 
 ```
 SYNOPSIS
-       #include <string.h>
-
        int strcmp(const char *s1, const char *s2);
        int strncmp(const char s1[.n], const char s2[.n], size_t n);
 
