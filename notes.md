@@ -394,3 +394,98 @@
 ## HW 2 problem 2
 - homework solutions are available
 
+# 10/27
+- a cryptosystem is a 5-tuple: $E, D, M, K, C$
+  - $M$ is the set of plaintexts
+  - $K$ is the set of keys
+  - $C$ is the set of cipher texts
+  - $E: M \times K \rightarrow C$ is the set of enciphering functions
+  - $D: C \times K \rightarrow M$ is the set of deciphering functions
+- simple ciphers:
+  - shift cipher: rotate the letters through the alphabet
+    - caesar cipher is rotate by 3
+    - rotation cipher is rotate  by 13
+    - rotation is modulo so 'Z'+1='A'
+  - vigenere cipher
+    - the key is a string, turned into integers (index in the alphabet)
+    - repeat the key to match the length of the cipher, rotate each character by its respective character in the repeated key
+- cryptanalysis - analyzing a cryptosystem to decipher messages
+- for kerchoff's principle (security of a system cannot rely on algorithmic secrecy) assume attackers know $K$, $E$, and $D$
+- 3 types of attacks:
+  - ciphertext only: attacker knows ciphertext, is trying to find plaintexts and mayeb the key
+  - known plaintext: attacker knows specific pairs of plaintext/ciphertext and is trying to find the key
+  - chosen plaintext: can obtain ciphertexts for any plaintext, trying to find the key
+- attacker will
+  - challenge mathematical assumptions made by cipher designer
+    - e.g. there is a quick way to solve a problem the creator thought was hard
+  - levereage statistical assumptions about plaintext and ciphertext
+
+# 10/29
+- perfect secrecy: knowing the ciphertext does not decrease the uncertainty of the plaintext
+- if vigenere ciphers are chosen at random, any plaintext is equally likely to correspond to any given ciphertext
+## XOR cipher
+recall XOR
+
+| A | B | A XOR B = $A ⊕ B$ |
+| - | - | ----------------- |
+| 0 | 0 | 0                 |
+| 0 | 1 | 1                 |
+| 1 | 0 | 1                 |
+| 1 | 1 | 0                 |
+- XOR is commutative and assosiative
+- swap a, b without using another variable or register (even though it's slower than doing that):
+  - a = a^b
+  - b = a^b
+  - a = a^b
+
+# 10/31
+- OTP
+  - perfectly secret
+  - symmetric cryptosystem where
+    - key is at least as long as the message
+    - key is chosen at random
+    - key is never used more than once
+  - every time you send data, you need to send that much OTP as well
+    - 4 gb of data + 4 gb of key every time
+  - can we do it with a shorter key?
+- a function that creates a pad from an existing key cannot be truly random, so we lose perfect secrecy
+  - but this trade-off might be worth it
+- computational secrecy
+  - relaxes perfect secrecy with two concessions/conditions:
+    - guarantee security against powerful adversaries with limited computational resources
+    - probability of adversary's success is nonzero but small
+  - i.e. it's ok to leak some data as long as the attacker has limited computational power
+  - this makes brute force or random guess unlikely
+- we can now use pseudorandomness
+  - lets us generate a long pad from a short key
+- our pseudorandom generator (PRG) is a function $G(s)$ that takes an input string of length $n$ and outputs a string of length $l(n)$ where
+  - $\forall n, l(n) > n$
+    - the output string is strictly longer than the input string
+  - $|Pr[D(G(s)) = 1] - Pr(D(r)=1)| \leq negl(n)$
+    - nobody with limited resources should be able to distinguish the generated output from a truly random string $r$ using distinguishing function $D$
+    - hacker has to invent the distinguishing function
+  - designing $G$ is tricky
+- stream cypher
+  - given PRG $G_l$ for strings of length $l$
+  - $M$ is all bit strings of length $l$
+  - $C = M$
+  - $K$ is all bit strings of length $n$
+  - $E$ is $G_l(k) \oplus m$ 
+  - $D$ is $G_l(k) \oplus c$
+- we must assume the attacker knows your PRG function
+  - every message needs a new key
+  - it can be a shorter key, so it's nicer but still inconvenient
+- what if we only share the key once?
+  - instead of generating a key from a secret value using a known function...
+  - we should generate a key from an known value with a secret function
+- block ciphers
+  - use PRFs (pseudorandom functions) instead of PRGs
+  - PRF $F(r,k)$ map $r,k$ to a bit string of the same length
+  - for the set of all mapping functions, the outputs from our $F_k$ and some other $f$ should be indistinguishable
+  - block cipher cryptosystem:
+    - given: $F$ is our secret scrambling function/PRF, $r$ is just some random string
+    - $M$ is all bit strings of length $l$
+    - $C$ is all tuples where $r,s$ are bit strings of length $l$
+    - $K$ is all bit strings of length $l$
+    - $E$ is $E(m,r,k) = \langle r, F_k(r) \oplus m \rangle$ 
+    - $D$ is $D(\langle r,s \rangle, k) = F_k(r) \oplus s$
