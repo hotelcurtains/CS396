@@ -74,7 +74,7 @@
   - cognitivist
     - moral statemnts convery information about the speaker of a moral judgement
     - subjectivist
-      - private subjectivism: moral statements express the psychologica state of the speaker: 
+      - private subjectivism: moral statements express the psychologic state of the speaker: 
         - x is right = i like x
       - cultural relativism: moral statements express cultural sentiments
     - objectivist: moral statements are staing facts about the acys of moralty themselves or the objects said to have value
@@ -412,13 +412,13 @@
 - cryptanalysis - analyzing a cryptosystem to decipher messages
 - for kerchoff's principle (security of a system cannot rely on algorithmic secrecy) assume attackers know $K$, $E$, and $D$
 - 3 types of attacks:
-  - ciphertext only: attacker knows ciphertext, is trying to find plaintexts and mayeb the key
+  - ciphertext only: attacker knows ciphertext, is trying to find plaintexts and maybe the key
   - known plaintext: attacker knows specific pairs of plaintext/ciphertext and is trying to find the key
   - chosen plaintext: can obtain ciphertexts for any plaintext, trying to find the key
 - attacker will
   - challenge mathematical assumptions made by cipher designer
     - e.g. there is a quick way to solve a problem the creator thought was hard
-  - levereage statistical assumptions about plaintext and ciphertext
+  - leverage statistical assumptions about plaintext and ciphertext
 
 # 10/29
 - perfect secrecy: knowing the ciphertext does not decrease the uncertainty of the plaintext
@@ -432,7 +432,7 @@ recall XOR
 | 0 | 1 | 1                 |
 | 1 | 0 | 1                 |
 | 1 | 1 | 0                 |
-- XOR is commutative and assosiative
+- XOR is commutative and associative
 - swap a, b without using another variable or register (even though it's slower than doing that):
   - a = a^b
   - b = a^b
@@ -489,3 +489,79 @@ recall XOR
     - $K$ is all bit strings of length $l$
     - $E$ is $E(m,r,k) = \langle r, F_k(r) \oplus m \rangle$ 
     - $D$ is $D(\langle r,s \rangle, k) = F_k(r) \oplus s$
+
+# 11/3
+- how to send an arbitrary-length message using block ciphers?
+## block cipher modes
+- electronic code book (ECB)
+  - ***don't use it***
+  - it doesn't use $r$, just scrambles the plaintext. can leak info and distributions.
+- cipher block chaining (CBC)
+  - XOR plaintext with previous ciphertext
+  - selected PRF must be invertible
+  - has a public initialization vector IV
+  - if you reuse the IV, an attacker can brute force the first plaintext (chosen plaintext attack)
+  - dependent on its own output which is unsafe and slow
+- output feedback
+  - now you can precompute the stream output of the PRG while encrypting
+- counter (CTR)
+  - can be parallelized: does not depend on its own output
+  - IV is a counter
+  - don't need to apply $F_k$ many times (unlike previous)
+    - good because it can be computationally expensive
+- Data Encryption Standard (DES)
+  - how to scramble good:
+    - confusion: hide original content (switch characters but not their position)
+    - diffusion: spread original content (switch characters' position but not the character)
+  - DES and most good ciphers use both
+  - has scrambling function $\hat{f}$ and repeatedly uses it to scramble
+    - does not need to be invertible because its usage can be inverted
+  - expansion function does not need to be pseudorandom
+  - given a 56-bit key, generates a 46-bit key
+  - maps every 6 bits of input to 4 bit of output
+  - 56-bit key was alright then, but it's way too short now
+    - brute force is VERY possible
+  - spawned two new attacks
+    - differential analysis: chosen plaintext
+      - NSA knew about this, and it influenced the design of the s-boxes
+    - linear cryptanalysis: known plaintext
+      - NSA didn't know about this
+- we now use 3DES
+  - it's just running DES 3 times
+  - make the key effectively longer by running the encryption multiple times
+  - 2 keys is susceptible to meet-in-the-middle attacks
+  - 3 keys is secure but expensive
+- Advanced Encryption Standard (AES)
+  - 1997: NIST held a competition to find a new more secure algorithm to replace DES
+  - multiple rounds of confusion
+  - plaintext becomes a 4x4 byte array
+  - since square matrices can be invertible, we just do invertible operations to it
+  - has no theoretical weaknesses, can only fail in practice
+  - side channel can break it because some implementations are too predicatable
+    - side channel attacks
+    - machines will have its smaller functions as part of hardware to make it harder to attack
+
+# 11/5
+- symmetric key cryptosystems ≡ private-key cryptosystems
+- issues
+  - how do we get the key in the first place? 
+    - needs a secure channel
+  - key storage scaling
+    - lots of recipients means lots of keys
+  - open systems
+    - what if there is no private channel for key sharing?
+- problems that are hard to solve but easy to check are asymmetric
+- a public key cryptosystem $\Pi =$ (Gen, Enc, Dec)
+  - gen is the generator function that creates (pk,sk) (private key, secret key)
+  - encryption function using pk (or sk)
+  - decryption function using sk (or pk)
+- discrete logarithm
+  - $e = g^d \text{ mod } p$
+  - where $p$ is a large prime number
+  - solving for d is hard but computing e is easy
+  - d is the private key, p is the public key
+  - we can't just take $\text{log } e$ because it's $\text{mod } p$
+  - the protocol is in the notes for lecture 26 and i don't feel like copying it
+  - both parties end with a shared symmetric session key
+  - does not protect against man-in-the-middle attacks because the public key is expensive to reverse-engineer
+
