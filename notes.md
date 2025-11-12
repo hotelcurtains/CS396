@@ -565,3 +565,133 @@ recall XOR
   - both parties end with a shared symmetric session key
   - does not protect against man-in-the-middle attacks because the public key is expensive to reverse-engineer
 
+# 11/7
+- diffie-hellman uses asymmetric calculations to find a symmetric key
+## Rivest-Shamir-Adleman (RSA) 
+- exponentiation cipher similar to discrete log except the hard part is finding the exponent, not the base
+- based on the difficulty of 2 problems:
+  - large integer factorization
+    - no good proof of exactly how hard it is but we know it is
+  - solving for ith root of some number mod n
+    - i.e. finding $x$ in $a = x^i \text{ mod } n$
+    - the mod jumbles the entire calculation
+    - difficult to brute-force for very large n
+- key generation: 
+  - pick 2 large prime numbers $p,q$
+  - compute $n=pq$
+  - compute totient $\phi(n) = (p-1)(q-1)$
+    - euler's totient is the amount of numbers less than $n$ that share no factors with $n$, including 1
+  - pick an $e<n$ coprime to $\phi(n)$
+  - pick a $d$ such that
+    - $1=ed \text{ mod } \phi(n)$
+    - use the Extended Euclid Algorithm
+      - $ax+by=gcd(a,b)$
+    - $e$ and $d$ have to be different or else you defeat the purpose of having an asymmetric system
+  - public key: $(e,n)$
+  - private key: d
+- encryption: $c = m^e \text{ mod } n$
+- decryption: $m = c^d \text{ mod } n$
+- you can break messages into block and encrypt one at a time
+- computing modulo exponentiation is fast
+  - recall: $ab \text{ mod } n = (a \text{ mod } n)(b \text{ mod } n) \text{ mod } n$
+  - $a^2 \text{ mod } n = (a \text{ mod } n) (a \text{ mod } n) \text{ mod } n$
+- right-to-left binary method
+- you must pad the input or plain RSA is susceptible to chosen plaintext attacks
+- reusing exponents is also unsafe
+- n must be hard to factor
+
+# 11/10
+## RSA Signatures
+- key is now signature
+- since it's symmetric, it is defined with 
+  - $\text{Gen}(1^k)$
+    -  generate public and private keys $pk, sk$
+  - $\text{Sign}_{sk}(m) → \sigma$ 
+    - createa  signature from a message and private  key
+  - $\text{Vrfy}_{pk}(m, \sigma) \rightarrow b \in {0,1}$
+    - check if signature is valid
+## RSA signature forgery
+- forger wants their message $m$ signed
+- they ask oracle to sign a different message
+- forger constructs $m_1, m_2$ where $m= m_1m_2 \text{ mod } N$
+- forger finds $\sigma_1, \sigma_2$ where $\sigma_k = m^d_k \text{ mod } N$ and constructs $\sigma = \sigma_1 \sigma_2 \text{ mod } N$
+- given $\sigma_1, \sigma_2$, check if they are valid by `pow(sigma_1 * sigma_2, e, n)` $\equiv \sigma_1 \sigma_2^e \text{ mod } N =? m$
+- we prevent this with hashing
+## hashing
+- for hashing function $h$:
+  - given x in $h(x) = y$, y is easy to compute
+  - given y in $h(x) = y$, x is infeasible to calculate
+  - it is infeasible to find $x, x' | (x \neq x') \land h(x) = h(x')$
+    - it should be infeasible to find *collisions*
+- add to rsa:
+  - H is hard to invert
+  - H cannot have multiplicative relations
+    - hard to find $m_1, m_2$ where $H(m) = H(m_1)H(m_2) \text{ mod } N$
+  - H must be collision resistant
+    - hard to find $m_1, m_2$ where $H(m_1) = H(m_2)$
+
+# 11/12
+## hashing
+- hash collision; two inputs give the same output
+  - should be infeasible to find any two inputs that map to the same output
+- given Gen and H:
+  - $Gen(1^n) \rightarrow s$; Gen generates a seed
+  - $H^s: {0,1}^* \mapsto {0,1}^{l(n)}$ takes a seed $s$ and an input $x \in {0,1}^*$ and outputs $H^s(x) \in {0,1}^{l(n)}$
+  - $H^s(x)$ takes a longer input and compresses it to a shorter length
+  - $H^s(x)$ is the digest which is the checksum
+- hash functions can be keyed or unkeyed
+  - the one above is unkeyed
+  - key is usually secret
+## collision resistance
+- why collision-resistant and not collision-free?
+- our input space is larger than our output space: pigeonhole principle
+- birthday paradox:
+  - for n people with d days in a year, what are the chances 2 people share a birthday? $\frac{n^2}{2d}$
+  - for a 50% possibiliyt, you only need 23 people
+  - interesting, since any given birthday is 1/365
+  - because we consider *every possible pair* of people which grows very fast
+  - $P(shared\ birthday) = 1 - P(no\ shared)$
+  - $P (no\ shared) = (365/365)(364/365)(363/365) \cdots = (d/d)(d-1/d)(d-2/d-1)\cdots (\frac{d-(n-1)}{d}) = (1- \frac{1}{d})(1-\frac{2}{d}) \cdots (1 -\frac{n-1}{d})$
+  - recall $e^x \approx 1+x$
+  - $= e^{-\frac{1}{d}}e^{-\frac{2}{d}}\cdots e^{-\frac{1}{d}(1+2+\cdots+n-1)}$
+  - reacll $S_n = \frac{1}{2}n(n+1) ⇒ S_{n-1} = \frac{1}{2}n(n-1)$
+  - $= e^{-\frac{1}{2d}n(n-1)} \Rightarrow 1 - \frac{n(n-1)}{2d}$
+  - $\Rightarrow \frac{n(n-1)}{2d} \sim \frac{n^2}{2d}$
+- if the output digest is 256 bits, how many inputs do we need for a 50% chance of collision?
+  - $.5=\frac{x^2}{2(2^{256})} \implies x = \sqrt{2^{256}}= 2^{128}$
+- security bits: always half the number of state bits
+- carefully constructed inputs can find meaningful collisions
+  - you only need two carefully-selected people for a collision
+- deprecated hash functions:
+  - MD5
+    - weaknesses in algorithm, collisions found in under a minute
+    - 64 security bits
+  - SHA-1
+    - known weaknesses
+    - 80 security bits
+  - shattered.io
+- sha-2 has no known collisions
+  - family based on block ciphers with long blck lengths and fixed 512-bit keys
+- sha-3 also has no known collisions
+  - look completely different to sha-2
+  - different structure called sponge construction
+  - can be implemented in hardware and be generated faster
+  - it can be targeted in different ways to sha-2 but no collisions found yet
+### message authentication codes (MACs)
+- looks like RSA but with Mac instead of Sign
+- uniform keygen function Gen
+- Mac creates a tag from a message and a key'
+- Vrfy checks if the tag is valid against the key
+- a MAC should be resistant to forgery
+  - you should not be able to generate a tag for a message without an oracle
+- macs can be constructured siilarly to block ciphers
+  - fixed-length mac is just applying a PRG on a string, gives an output the same length
+- to handle arbitrary length input, we implement Domain Extension (not expansion)
+  - split the message into blocks
+  - prepend some random string, the entire message's length, the index of this block, and the content of the block
+  - valid iff that information matches the blocks given
+- CBC-MAC
+  - for fixed-length messages
+  - for arbitrary-length messages, we start with the length of the message
+    - or we could just use another key
+
