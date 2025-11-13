@@ -1,8 +1,7 @@
 from Crypto.Util.strxor import strxor
-from math import inf
 
-# some advice from https://carterbancroft.com/breaking-repeating-key-xor-programmatically/
-# his code is a little sweaty for our purposes.
+# some advice from Max Dulay.
+# we didn't look at each other's code until we had both finished.
 
 valid = "QWERTYUIOPASDFGHJKLZXCVBNM"
 valid += valid.lower()+" "
@@ -91,6 +90,5 @@ this gives us:
 after some testing I figured the key is in title case.
  6^guess: ThisOTPKeyIsPerfectlySecureAlways
 '''
-
 print("-----")
 check("ThisOTPKeyIsPerfectlySecureAlways")

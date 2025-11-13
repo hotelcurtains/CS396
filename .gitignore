@@ -1,3 +1,4 @@
 validate-hw-zip.py
+zip-hw.py
 *.zip
 /.*

@@ -38,6 +38,8 @@ This algorithm does not support confidentiality, however. Assume there is an int
 
 # Problem 2
 ## 2.1
+For the sake of theory, let's ignore brute-force tactics.
+
 ### When $t=1$
 This attack is possible.
 $t=1$ reduces the Vigenere cipher to the shift cipher. We can simply rotate all of $c$ until first character is `a`. If the entire password is not `abcd`, rotate it forward once and check if it's `bedg`.
@@ -227,10 +229,10 @@ ANSI were the first group to publish Dual_EC_DRBG. Their code of conduct is avai
 > 
 > You are expected to act with the highest level of integrity, good faith and honesty and comply with all ethical standards and policies prescribed by ANSI...
 
-There is no other mention of ethical standards or policies so we'll assume this is all they have to say. Most importantly, all ANSI participants are expected to act in "good faith." This was clearly violated when they decided to publish an algorithm that should certainly not have been published. ANSI authors Kelsey and Barker did, however, give the benefit of the doubt, and establish ways for implementers to create their own initialization values and make the algorithm truly safe. So they at least partially followed the code. If there was pressure from the NSA to publish the algorithm, they made a reasonable compromise in publishing it with the caveat that it might be unsafe. Another problem came from NIST: if implementers chose their own initialization points, they could not get certified.
+There is no other mention of ethical standards or policies so we'll assume this is all they have to say. Most importantly, all ANSI participants are expected to act in "good faith." This was clearly violated when they decided to publish an algorithm that should certainly not have been published. ANSI authors Kelsey and Barker did, however, give the benefit of the doubt, and establish ways for implementers to create their own initialization values and make the algorithm truly safe; so, they at least partially followed the code. If there was pressure from the NSA to publish the algorithm, they made a reasonable compromise in publishing it with the caveat that it might be unsafe. Another problem came from NIST: if implementers chose their own initialization points, they could not get certified.
 
 ### NIST
-NIST's does not have a public organization-wide code of conduct, which could mean nothing. They are, however, a division of the U.S. Department of Commerce, which does have one. Source: [https://www.commerce.gov/sites/default/files/2023-08/commerce-summary_of_ethics_rules-2022_1.pdf](https://www.commerce.gov/sites/default/files/2023-08/commerce-summary_of_ethics_rules-2022_1.pdf).
+NIST's does not have a public organization-wide code of conduct. They are, however, a division of the U.S. Department of Commerce, which does have one. Source: [https://www.commerce.gov/sites/default/files/2023-08/commerce-summary_of_ethics_rules-2022_1.pdf](https://www.commerce.gov/sites/default/files/2023-08/commerce-summary_of_ethics_rules-2022_1.pdf).
 
 It includes the following:
 
@@ -241,25 +243,25 @@ Which... actually allows the backdoor, since the NSA is a public organization. M
 > 11. Employees shall disclose waste, fraud, abuse, and corruption to appropriate authorities.
 
 - We previously saw Wertheimer admit that the project was somewhat of a waste of time and funds.
-- It would be fraud to propose the algorithm as cryptographically secure. This is possible since NIST published it with no clarification.
-- The backdoor is definitely abuse of NIST standardization and of implementers for forcing them to use the insecure version of the algorithm.
-- It might count as corruption, but it's definitely fishy that the NSA wants to be able to simply read vitally important and incredibly sensitive material from the American public. They also paid $10 million to make it happen, which is not a good look.
+- It would be fraud to propose the algorithm as cryptographically secure, which they did.
+- The backdoor is definitely an abuse of NIST standardization and of implementers for forcing them to use the insecure version of the algorithm.
+- It might not count as corruption, but it's definitely fishy that the NSA wants to be able to simply read vitally important and incredibly sensitive material from the American public. They also paid $10 million to make it happen, which is not a good look.
 
 Note, however, that point 11 does not specify that "waste, fraud, abuse, and corruption" cannot *happen* -- just that they must be *reported*. It would make much more sense to say, perhaps:
 
-> 11. Employees shall disclose waste, fraud, abuse, and corruption to appropriate authorities and **avoid taking part in any activity that could be classified as such**.
+> 11. Employees shall disclose waste, fraud, abuse, and corruption to appropriate authorities **and avoid taking part in any activity that could be classified as such**.
 
 ### ISO
 
 [ISO's Code of Ethics (https://www.iso.org/publication/PUB100011.html)](https://www.iso.org/publication/PUB100011.html) was actually published in 2023, long after the Dual_EC_DRBG situation, but it's still worth taking a look at.
 
-They have a similar line to ANSI: "2. Perform and act in good faith." They have another similar line in a somewhat basic definition of ethics:
+They have a similar line to ANSI: "2. Perform and act in good faith." They have another similar line with a somewhat basic definition of ethics:
 
 > 3. Behave ethically.
 > 
 > We act with honesty, integrity, respect, openness and transparency in all our dealings.
 
-Since ANSI published Dual_EC_DRBG with very little documentation or explanation, ISO perhaps should have tried to get more clarification about its inner workings before publishing it. That course of action would have upheld their transparency. Of course, publishing an algorithm with a backdoor as secure is also dishonest, and shows a lack of integrity. Another important point:
+Since ANSI published Dual_EC_DRBG with very little documentation or explanation, ISO perhaps should have tried to get more clarification about its inner workings before publishing it. That course of action would have upheld their transparency. Publishing an algorithm with a proven backdoor as if it were secure is also dishonest, and shows a lack of integrity. Another important point:
 
 > 7. Protect confidential information
 > 
@@ -271,7 +273,7 @@ Of course, any information that is being encrypted is confidential by its very n
 > 
 > We shall not, directly or through intermediaries, offer or promise any personal or improper financial or other advantage in order to obtain or retain an advantage from a third party; nor shall we accept any such advantage in return for any preferential treatment.
 
-Even though there was no certainty that the NSA had any sort of adverse effect on Dual_EC_DRBG in 2007, when ISO published it, they took a while to rescind it after it was confirmed and made public in 2013.
+Even though there was no certainty that the NSA had any monetary dealings with the creation and spread of Dual_EC_DRBG in 2007 when ISO published it, they took a while to rescind it after it was confirmed and made public in 2013.
 
 And, finally, one that needs no explanation:
 
@@ -279,5 +281,5 @@ And, finally, one that needs no explanation:
 
 
 ### NSA
-The NSA's ["Cove Values" page (https://www.nsa.gov/Culture/Core-Values/)](https://www.nsa.gov/Culture/Core-Values/) is blank, which would mean nothing.
+The NSA's ["Core Values" page (https://www.nsa.gov/Culture/Core-Values/)](https://www.nsa.gov/Culture/Core-Values/) is blank, which would mean nothing.
 
