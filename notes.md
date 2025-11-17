@@ -72,19 +72,19 @@
         - moral statements are commands.
         - "x is correct" = "you must do x"
   - cognitivist
-    - moral statemnts convery information about the speaker of a moral judgement
+    - moral statements convey information about the speaker of a moral judgement
     - subjectivist
       - private subjectivism: moral statements express the psychologic state of the speaker: 
         - x is right = i like x
       - cultural relativism: moral statements express cultural sentiments
-    - objectivist: moral statements are staing facts about the acys of moralty themselves or the objects said to have value
+    - objectivist: moral statements are stating facts about the acts of morality themselves or the objects said to have value
       - ethical naturalism: moral properties can be reduces to or identified with natural properties
-      - ethical nonnaturalism: moral properties are junique and irreducible
+      - ethical nonnaturalism: moral properties are unique and irreducible
         - x is right = x has an intrinsic property of moral rightness
 
 
 # 9/15
-- subjects and objects have a security clearence
+- subjects and objects have a security clearance
 - levels and categories as a tuple $(L,C)$ can form a lattice under the "dominates" relationship
   - $\text{dom}$ is the opposite of $⪯$
   - $(L',C') \text{ dom } (L,C)$ if $L'\leq L \land C' ⊆ C$
@@ -113,7 +113,7 @@
   - assume stupidity
     - the users will not read the docs, you will mess up the programming, ...
     - good error messages make your life and interacting with users who have problems easier
-    - error codes shoud have good explanations somewhere 
+    - error codes should have good explanations somewhere 
   - avoid dangerous implements
     - "dangerous implement" = anything your routine sexpect to remain consistent across calls
     - e.g. leave your phone on a park bench and come back an hour later. no guarantees.
@@ -161,13 +161,13 @@
 - System/Compiler defenses
   - makes buffer overflows much more difficult
   - memory protection: access control for memory
-  - stack canaries: if buffer overflows, the canary dies (known value at known location is overwritten), then the program will crash before it can be exploted
+  - stack canaries: if buffer overflows, the canary dies (known value at known location is overwritten), then the program will crash before it can be exploited
     - canary is pseudorandom, set in function prologue and checked in epilogue
     - last byte is null, which protects dumping from a `printf()` with too many specifiers (a `%s` reaching `\0` ends printing)
     - LSB of canary is usually null
   - pointer authentication: generalize canary idea to ALL pointers
     - we don't need ALL of the address space on a 64-bit system, so we can use those top few bits for canaries
-    - this canary is a Pointer Authenticaion Code
+    - this canary is a Pointer authentication Code
     - now the hacker needs to guess that PAC to move to their own addresses
       - if they don't have it and they try to jump to an unauthenticated (or incorrectly authenticated) address, the program will crash
     - less common because it requires hardware support, becoming more common as it gets more support
@@ -225,8 +225,8 @@
       - no friction = no security
       - too much friction = people avoid mechanism
 - identity
-  - we need to disambiguare entities (subjects, objects, files, processes...) 
-  - principal - a unique entity with associated identity/identites
+  - we need to disambiguate entities (subjects, objects, files, processes...) 
+  - principal - a unique entity with associated identity/identities
     - e.g. one user = one guy = a principal
   - files and objects (eg unix):
     - kernel sees a file as an inode
@@ -247,7 +247,7 @@
     - groups let you give rights to a set of principles simultaneously
     - roles are groups that tie membership to function
       - ties membership to a particular function
-      - e.g., a system with an unpriveleged root needs root to join the admin group to do root stuff, then it leaves once it's done. admin is more of a role than a group here.
+      - e.g., a system with an unprivileged root needs root to join the admin group to do root stuff, then it leaves once it's done. admin is more of a role than a group here.
 
 
 # 10/6
@@ -294,7 +294,7 @@
   - dictionary attacks: use common or known passwords
   - anderson's formula: probability of brute forcing a password
     - $$P \geq \frac{TG}{N}$$
-      - p = grobability of guessing
+      - p = probability of guessing
       - T = time to guess
       - G = guessed per unit time
       - N = number of possible passwords 
@@ -319,7 +319,7 @@
 - access ring system
   - objects have access brackets, which is a range of access levels that the ring must be above/below/between for different actions
   - based on bell-lapadula model
-  - inspired priveliged/unpriveleged access mode (just two rings)
+  - inspired privileged/unprivileged access mode (just two rings)
 
 # 10/15
 - confinement problem: we want to stop confidential information from going out of / going from the server
@@ -338,7 +338,7 @@
   - transitive confinement: if you confine the OS, you confine everything within it as well
   - VM is good but not perfect isolation because ultimately the resources are still shared
 - containers (docker)
-  - run on top of OS and a container runtime and share a kernel (and can share their own OSes) that is seperate from yours
+  - run on top of OS and a container runtime and share a kernel (and can share their own OSes) that is separate from yours
   - pwn.college runs on docker
 - sandboxing
 
@@ -364,14 +364,14 @@
 
 ## access control / models
 - $(L_a, C_a) \text{ dominates } (L_B, C_B) \Leftrightarrow L_A \geq L_B \land C_A \supseteq C_B$
-- bell-labadula (confidentiality)
+- bell-lapadula (confidentiality)
   - no reads up, no writes down
   - writes up allowed, reads down allowed
 - biba (integrity)
   - no writes up, no reads down
   - writing down allowed, reading up allowed
-- both obey discressionary access control (DAC)
-  - just because you haev the rights doesn't mean you can actually get the thing
+- both obey discretionary access control (DAC)
+  - just because you have the rights doesn't mean you can actually get the thing
   - if the policy allows it but the owner has disabled something (eg disallowed you from accessing a file) that takes precedent
 
 ## C things
@@ -388,7 +388,7 @@
 - strings are null-terminated
 - x86_64 calling convention
   - addresses are 8 bytes
-  - areguments are passed via registers then stack
+  - arguments are passed via registers then stack
 - x86_64 stack layout
 
 ## HW 2 problem 2
@@ -537,7 +537,7 @@ recall XOR
   - plaintext becomes a 4x4 byte array
   - since square matrices can be invertible, we just do invertible operations to it
   - has no theoretical weaknesses, can only fail in practice
-  - side channel can break it because some implementations are too predicatable
+  - side channel can break it because some implementations are too predictable
     - side channel attacks
     - machines will have its smaller functions as part of hardware to make it harder to attack
 
@@ -607,7 +607,7 @@ recall XOR
   - $\text{Gen}(1^k)$
     -  generate public and private keys $pk, sk$
   - $\text{Sign}_{sk}(m) → \sigma$ 
-    - createa  signature from a message and private  key
+    - create a signature from a message and private  key
   - $\text{Vrfy}_{pk}(m, \sigma) \rightarrow b \in {0,1}$
     - check if signature is valid
 ## RSA signature forgery
@@ -647,14 +647,14 @@ recall XOR
 - our input space is larger than our output space: pigeonhole principle
 - birthday paradox:
   - for n people with d days in a year, what are the chances 2 people share a birthday? $\frac{n^2}{2d}$
-  - for a 50% possibiliyt, you only need 23 people
+  - for a 50% possibility, you only need 23 people
   - interesting, since any given birthday is 1/365
   - because we consider *every possible pair* of people which grows very fast
   - $P(shared\ birthday) = 1 - P(no\ shared)$
   - $P (no\ shared) = (365/365)(364/365)(363/365) \cdots = (d/d)(d-1/d)(d-2/d-1)\cdots (\frac{d-(n-1)}{d}) = (1- \frac{1}{d})(1-\frac{2}{d}) \cdots (1 -\frac{n-1}{d})$
   - recall $e^x \approx 1+x$
   - $= e^{-\frac{1}{d}}e^{-\frac{2}{d}}\cdots e^{-\frac{1}{d}(1+2+\cdots+n-1)}$
-  - reacll $S_n = \frac{1}{2}n(n+1) ⇒ S_{n-1} = \frac{1}{2}n(n-1)$
+  - recall $S_n = \frac{1}{2}n(n+1) ⇒ S_{n-1} = \frac{1}{2}n(n-1)$
   - $= e^{-\frac{1}{2d}n(n-1)} \Rightarrow 1 - \frac{n(n-1)}{2d}$
   - $\Rightarrow \frac{n(n-1)}{2d} \sim \frac{n^2}{2d}$
 - if the output digest is 256 bits, how many inputs do we need for a 50% chance of collision?
@@ -684,7 +684,7 @@ recall XOR
 - Vrfy checks if the tag is valid against the key
 - a MAC should be resistant to forgery
   - you should not be able to generate a tag for a message without an oracle
-- macs can be constructured siilarly to block ciphers
+- macs can be constructured similarly to block ciphers
   - fixed-length mac is just applying a PRG on a string, gives an output the same length
 - to handle arbitrary length input, we implement Domain Extension (not expansion)
   - split the message into blocks
@@ -695,3 +695,142 @@ recall XOR
   - for arbitrary-length messages, we start with the length of the message
     - or we could just use another key
 
+# 11/14
+- CBC-MAC domain extension
+  - lets you have variable length messages
+  - prepend message length
+  - use an additional key
+    - extra effort
+## Hash and MAC
+- hash the message to a fixed-length string then use fixed-length MAC on that
+- probably quicker and more efficient than en-/deciphering a block cipher
+- key is used for both hash and mac fns
+- process
+  - feed message into hash fn
+    - hash fn H must be collision-resistant
+  - feed the digest into fixed-length MAC
+    - fixed-length MAC algorithm must be secure
+- mac tags are a bit like hash digests but with a key
+  - arbitrary length input, fixed-length output
+  - require a secret key to avoid forgery
+- can we construct a keyed hash fn from a keyless one?
+## HMAC
+- algorithm for creating a keyed fn from a keyless fn
+- depends on the internals of the hash fn
+  - makes SHA-2 worse, other better
+- requires at least weak collision resistance of the hash function
+### HMAC on SHA-256
+  - custom python:
+  ```py
+  from Crypto.Util.strxor import strxor
+  def hmac_sha256(k:bytes, msg:bytes):
+      b = SHA256.block_size # = 64
+      ipad = b'\x36'*b
+      opad = b'\x5c'*b
+      if len(k) > b:
+          k = SHA256.new(k).digest()
+      if len(k) < b:
+          k = k.ljust(b, b'\0')
+      k_i = strxor(k, ipad)
+      k_o = strxor(k, opad)
+      m_i = k_i + msg
+      m_o = k_o + SHA256.new(m_i).digest()
+      return SHA256.new(m_o).hexdigest()
+
+  >>> hmac_sha256(b'secret', b'helloworld')
+  '7a7c2bf41973489be3b318ad2f16c75fc875c340deecb12a3f79b28bb7135c97'
+  ```
+  - or, alternatively, pycryptodome's implementation:
+  ```py
+  >>> from Crypto.Hash import HMAC
+  >>> from Crypto.Hash import SHA256
+  >>> HMAC.new(b'secret', b'helloworld', SHA256).hexdigest()
+  '7a7c2bf41973489be3b318ad2f16c75fc875c340deecb12a3f79b28bb7135c97'
+  ```
+### HMAC on MD5:
+- custom python:
+  ```py
+  from Crypto.Util.strxor import strxor
+  from Crypto.Hash import HMAC
+  from Crypto.Hash import MD5
+  def hmac_MD5(k:bytes, msg:bytes):
+      b = MD5.block_size # = 64
+      ipad = b'\x36'*b
+      opad = b'\x5c'*b
+      if len(k) > b:
+          k = MD5.new(k).digest()
+      if len(k) < b:
+          k = k.ljust(b, b'\0')
+      k_i = strxor(k, ipad)
+      k_o = strxor(k, opad)
+      m_i = k_i + msg
+      m_o = k_o + MD5.new(m_i).digest()
+      return MD5.new(m_o).hexdigest()
+
+  hmac_MD5(b'supersecret', b'definitelynotfake')
+  'c1b37f6cc5c0d911218150476327d707'
+  ```
+- built-in:
+  ```py
+  >>> from Crypto.Hash import HMAC
+  >>> from Crypto.Hash import MD5
+  >>> HMAC.new(b'supersecret', b'definitelynotfake', MD5).hexdigest()
+  'c1b37f6cc5c0d911218150476327d707'
+  ```
+
+## public key infrastructure
+- to make sure that $k_b$ is bob's key, a trusted authority must vouch for him
+  - alice has her friend cathy's key
+  - cathy can make a certificate (signature) that bob's key is $k_b$
+    - $cer_{C\rightarrow B} := Sign_{sk_c}(pk_b || \text{"Bob's Identity"})$
+    - $\equiv Cathy \langle \langle Bob \rangle \rangle$
+  - **ca**thy is the certificate authority who issues certificates
+  - bob asks cathy to create a certificate for him
+  - she shares the certificate to alice
+  - alice knows she can safely send bob her key
+- what if alice and bob don't both know cathy?
+  - alice knows cathy, and bob knows dan
+  - all we need is $Dan \langle \langle Alice \rangle \rangle$ and $Cathy \langle \langle Bob \rangle \rangle$
+- what if: bob knows cathy, cathy knows dan. dan doesn't know bob.
+  - Dan gets $Cathy<<Dan>>$, sends it to bob
+  - now bob can trust dan
+  - alice gets $Dan<<Alice>>$, sends it to bob
+  - bob can now trust alice as well
+- called a certificate signature chain
+- two CAs vouching for each other is cross-certifying
+
+
+# 11/17
+- open systems interconnection (OSI) model
+  - the application making a request doesn't need to know stuff the api is doing to the data, so we can abstract it away from it
+- internet protocol
+  - inner envelope has the final address and contains the data
+  - each server checks if they are the final destination, if not send it on
+  - fewer layers of abstraction
+  - two versions, 4 and 6
+    - 4 is older, used on LAN, 32 bits
+    - 6 is for public internet, 128 bits; larger address space
+    - they're similar and v4 is easier so we'll learn that
+- important protocols
+  - internet protocol
+  - transmission control protocol
+- ihl = header length, goes until the end of options
+- total length: full packet size, includes all data
+- less subnet mask = more devices on network
+- addressing methods
+  - unicast: one receiving node
+  - broadcast: packet sent to everybody
+  - multicast: broadcast only to a subset of nodes
+  - anycast: router picks one receiver at random
+- user datagram protocol (UDP)
+  - connectionless
+    - no synchronization
+    - no correspondence
+  - only checks for data integrity
+    - no guarantee of delivery, order, or duplication
+    - user/application has to figure that stuff out
+- transmission control protocol (TCP)
+  - 3 steps
+    - client sends SYN to server with random sequence number A
+    - server replies SYN+ACK with ACK = A+1 and random sequence number B
+    - client sends back ACK = B+1
