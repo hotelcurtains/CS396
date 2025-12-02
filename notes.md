@@ -834,3 +834,136 @@ recall XOR
     - client sends SYN to server with random sequence number A
     - server replies SYN+ACK with ACK = A+1 and random sequence number B
     - client sends back ACK = B+1
+
+# 11/19
+## packet sniffing
+- a packet sniffer = network analyzer = protocol analyzer = packet analyzer
+- theoretically anyone with an antenna can extract/infer sensitive info from packets
+  - especially if the packets are unencrypted
+- use `tshark` to only look at packets from `10.0.0.1` on port `31337` and write the details to `traffic.pcap`:
+  - `tshark -f "host 10.0.0.1 and tcp port 31337" -w traffic.pcap`
+- read just bytes with ascii translation from that pcap file:
+  - `tshark -r traffic.pcap -x`
+- get details about packets in that pcap file (but not the actual data):
+  - `tshark -r traffic.pcap -V`
+## packet encryption
+- link encryption: you don't trust the physical channel
+  - encryption/decryption happens between one node and its immediate neighbor, at link level
+  - stops eavesdropping on the physical channel
+- end-to-end encryption: you don't trust the servers
+  - you need to encrypt at a higher level
+  - usually happens at application level
+  - any/everything above the internet layer should be encrypted
+## TLS 
+- standard protocol for secure E2E encryption
+- TLS protocol:
+  - TCP handshake
+  - client gives its highest TLS version, a random number, and cipher suites
+  - server returns its TLS version, a random number, and its chosen cipher suite
+    - also its CA-signed public key and diffie-hellman info
+  - client sends public key, lets server know the next message will be encrypted, and an encrypted summary of the communication
+
+# hw 5 notes
+## 1 (cbcmac)
+> CONSTRUCTION 4.11
+> Let F be a pseudorandom function, and fix a length function $l > 0$. The basic CBC-MAC construction is as follows:
+> 
+> - Mac: on input a key $k \in \{0, 1\}^n$ and a message m of length $l(n) * n$, do the following (we set l = l(n) in what follows):
+>   1. Parse m as $m = m_1, . . . , m_l$ where each $m_i$ is of length n.
+>   2. Set $t_0 := 0^n$. Then, for i = 1 to l: Set $t_i := F_k (t_{i−1} \oplus m_i)$.
+>   - Output $t_l$ as the tag.
+> - Vrfy: on input a key $k \in {0, 1}^n$, a message m, and a tag t, do: If m is not of length $l(n) * n$ then output 0. Otherwise, output 1 if and only if $t = Mac_k (m)$.
+
+- for arbitrary-length messages, $m_1$ should be the length of the message, the rest are blocks of the message.
+
+## 2 (rsa)
+from wikibooks
+```py
+def xgcd(a: int, b: int) -> Tuple[int, int, int]:
+    """return (g, x, y) such that a*x + b*y = g = gcd(a, b)"""
+    x0, x1, y0, y1 = 0, 1, 1, 0
+    while a != 0:
+        (q, a), b = divmod(b, a), a
+        y0, y1 = y1, y0 - q * y1
+        x0, x1 = x1, x0 - q * x1
+    return b, x0, y0
+
+def modinv(base: int, mod: int) -> int:
+    """return x such that (x * base) % mod == 1"""
+    g, x, _ = egcd(base, mod)
+    if g != 1:
+        raise Exception('gcd(base, mod) != 1')
+    return x % mod
+```
+
+# 12/1
+- the Internet is the protocol, the Web is still that use the internet
+- web: servers, browsers, applications
+## URL
+1. scheme: data retrieval protocol
+   1. http, https, ftp, etc
+2. domain: specific server to contact
+3. port (optional): specifies server application
+   1. usually: http goes to 80, https goes to 443
+   2. those defaults assumed unless specified otherwise
+4. path: specify file or service to fetch
+   1. if not a file, it will craft a reponse based on the input
+5. query (optional): extra arguments for server
+6. anchor (optional): extra arguments for browser
+
+## URL escaping
+- aka url encoding
+- `%nn` with ascii value
+- e.g.
+```py
+>>> from urllib.parse import quote
+>>> quote("#!/hello!", safe='')
+'%23%21%2Fhello%21'
+```
+
+## HTTP message format
+- http request has
+  - header: ascii text, `\r\n`-terminated
+    - start line: differentiates request/response
+      - `<method> <path/url> <version>`
+    - fields: key-value pairs
+    - empty line: marks end of header
+  - body: optional data in any format specified by `Content-Type` header
+- request methods
+  - GET: request for resource
+    - should not affect server state
+    - e.g. get page source
+  - POST: request to process resource
+    - should affect server state
+    - e.g. post on a forum
+- http response has
+  - header:
+    - start line: `<method> <version> <status code/phrase>`
+    - fields: key-value pairs
+    - empty line: marks end of header
+  - body: optional data in any format specified by `Content-Type` header
+## curl
+- `curl --help`
+- `curl -v <url>` to read important info
+- `curl -o <url>` save info
+- `curl -d <url>` is needed to POST
+
+## websites & flask
+- websites are web server applications
+- flask is a framework for writing web app programs
+- [flask docs](https://flask.palletsprojects.com/en/stable/)
+- binds functions to pathnames
+- can accept different types of requests and act accordingly
+- local server can conveniently access files it shouldn't be able to, e.g. `/flag`
+
+## cookie
+- key-value pair
+- holds stateful information
+- used for
+  - authentication
+  - tracking activity
+  - caching user input
+- any cookie can be sent to any website
+- set a cookie in a response with `Set-Cookie` header
+- `curl -b` sends a cookie
+- `-c` saves received cookies
