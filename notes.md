@@ -967,3 +967,90 @@ def modinv(base: int, mod: int) -> int:
 - set a cookie in a response with `Set-Cookie` header
 - `curl -b` sends a cookie
 - `-c` saves received cookies
+
+
+# 12/3
+- what does the browser receive?
+  - html css javascript
+  - the web server puts them in the HTTP responses and the browser renders it
+- javascript 
+  - runs on the browser, not the server
+  - all browsers support javascript
+  - fast from just-in-time compilation
+  - a bad vulnerability could lead to shellcode injection
+  - heavy sandboxing/auditing done to prevent and mitigate vulnerabilities
+    - making sure JS cannot access your files, other tabs, etc
+- attackers can also exploit http requests themselves
+- injection attack: attacker input causes malicious behavior
+- command injection: attacker input changes a bash command the server runs
+- SQL syntax
+  - `SELECT <cols> FROM <table> WHERE <conditions>`
+  - `SELECT` gets columns
+  - `WHERE` to specify which rows we want 
+  - commands separated by semicolons
+  - comments start with `--`
+- you can abuse the `WHERE` condition
+  - `SELECT * FROM users WHERE type="stanadard" OR 1=1`
+    - make the `WHERE` always be true to give the user something they shouldn't be allowed to see
+- SQL injection modifies the server's query to cause data leakage or corruption
+  - happends due to incorrect input sanitation
+- blind sql injection happens when the attackers doesn't know the outcome of their attack
+  - difficult but possible
+- input sanitation is difficult manually but now most SQL versions have prepared statements
+  - kinda like format strings
+  - they treat it like data instead of possibly a command
+
+# 12/5
+- previous attacks were exploiting the vulnerable server
+- these attacks exploit a *client* through a vulnerable server
+## same-origin policy (SOP)
+- http requests made by JS on a page must be to URLs with the same origin
+- the origin is the URL scheme, domain and port
+  - e.g. `http://www.example.com:80/` = `(http, www.example.com, 80)`
+- prevents javascript from swwing the response so a harmful website can't interact with your other tabs
+  - note it doesn't stop the *request*, it just doesn't let the harmful website see it
+- `img`, `video`, `iframe` do not obey the SOP
+  - ok bc javascript can't see the actual data or interact with it
+- websites can agree to limited sharing via cross-origin resource sharing (CORS)
+## cross-site scripting attack (XSS)
+- injecting malicious JS intoa  vulnerable website
+### stored XSS
+- malicious JS is on the vulnerable server
+- already has the same source as the website so no SOP problem
+- attacker injects evil code to the server
+  - e.g. code sends cookies, form input, etc to attacker's website
+### reflected xss
+- attacker makes the victim put evil JS in the request
+- e.g. click a link that includes an evil request
+  - you didn't form the request on purpose but now you're making it
+- attacker never actually needs to send a request, avoiding SOP
+## XSS defenses
+- sanitize your html
+  - use trusted libraries instead of doing it yourself
+- or try a templating engine
+- content secuity policy
+  - disallow inline scripts
+  - disallow csripts from untrusted domains
+  - disallow iframe/image/video tags
+## cross-site request forgery (CSRF/XSRF)
+- attacker forced user to do something malicious with their good cookies
+- GET request:
+  - make them click a link
+  - put html on a website the victim visits
+    - put evil request in the `img src` tag
+    - request is made anyways, even if browser doesn't get to see response
+- POST request:
+  - redirect to attacker's website with automatically submitted form
+  - when you can insert JS
+    - make a POST in a malicious advertisement
+    - again: SOP doesn't stop you from making the request
+- defenses
+  - CSRF tokens: server only accepts requests with some secret value, assigned per-user
+  - samesite cookie attribute: cookie attribute that is only included when sent from the same domain
+
+# 12/8
+- XSS - client runs attacker-controlled javascript
+- CSRF - application cannot determine if a request was intentionally sent
+- they are not mutually exclusive
+- taint tracking - send special data and track its path through the program
+
