@@ -30,7 +30,7 @@ pandoc src/solutions.md -o solutions.pdf -s --highlight-style=tango
 The main technology in this issue is Apple's Advanced Data Protection (ADP), which end-to-end encrypts users' iCloud data so that not even Apple can access it.
 
 - **Apple**: They create the technology and its security reflects directly on the company. This backdoor would put Apple's entire (massive) userbase at risk of privacy invasion, and they have a track record of disallowing this (even when provided a reason).
-- **UK Home Office**: The encryption stands between the government and information theat could be useful. They kept pretty quiet about what they wanted to use the backdoor for, but having the ability to access sensitive information might make investigations, law enforcement, and information gathering easier.
+- **UK Home Office**: The encryption stands between the government and information that could be useful. They kept pretty quiet about what they wanted to use the backdoor for, but having the ability to access sensitive information might make investigations, law enforcement, and information gathering easier.
 - **Apple users worldwide**: Users encrypting their data with ADP might be criminals or they might be regular people. Either way, they decided to protect their data for a good reason and probably would not like the government having a backdoor to look directly into it at any time for any reason.
 - **All UK citizens**: If the UK can simply ask Apple to break their encryption, they could also ask any other big tech company for the same. This could erode UK citizens' ability to keep their data private.
 
@@ -45,7 +45,7 @@ The main tension is between privacy and autonomy for the users against safety an
 
 The possible harms from having a backdoor are immense, and uncontrollable if successfully exploited. As mentioned earlier these harms include identity theft, extortion, espionage, and loss of autonomy.
 
-The harms from a lack of backdoor seem much smaller. Let's not forget that the UK government already has an array of investigative tools that work without this backdoor. This intrustion also cannot be limited to only suspects under investigation or only citizens of the UK, which opens the door to exploitation and leaks.
+The harms from a lack of backdoor seem much smaller. Let's not forget that the UK government already has an array of investigative tools that work without this backdoor. This intrusion also cannot be limited to only suspects under investigation or only citizens of the UK, which opens the door to exploitation and leaks.
 
 If we consider the difference between these levels of risk, Apple's refusal is reasonable and the correct ethical choice.
 
